@@ -1,0 +1,120 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@await Html.PartialAsync("_StatusMessage")
+
+
+@model IEnumerable<Health_Insurance_Claim_Management_System.Models.Claim>
+@{
+    ViewData["Title"] = "All Claims";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var role = HttpContextAccessor.HttpContext?.Session.GetString("UserRole");
+
+}
+
+
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        No claims available to display.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Policy No</th>
+                    <th>Policy Holder</th>
+                    <th>Amount</th>
+                    <th>Adjusted Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Adjuster</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var claim in Model)
+                {
+                    <tr>
+                        <td>@claim.ClaimId</td>
+                        <td>@(claim.Policy?.PolicyNumber ?? "N/A")</td>
+                        <td>@claim.Policy?.PolicyHolder?.Username</td>
+
+                        <td>₹@claim.ClaimAmount.ToString("N2")</td>
+
+                        <td>
+    @if (claim.AdjustedAmount.HasValue)
+    {
+        <span class="text-success fw-bold">₹@claim.AdjustedAmount.Value.ToString("N2")</span>
+    }
+    else
+    {
+        <span class="text-muted">Not Adjusted</span>
+    }
+</td>
+
+                        <td>
+                            @switch (claim.ClaimStatus)
+                            {
+                                case ClaimStatus.PENDING:
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    break;
+                                case ClaimStatus.APPROVED:
+                                    <span class="badge bg-success">Approved</span>
+                                    break;
+                                case ClaimStatus.REJECTED:
+                                    <span class="badge bg-danger">Rejected</span>
+                                    break;
+                            }
+                        </td>
+                        <td>@(claim.ClaimDate.ToShortDateString())</td>
+                        <td>@(claim.AdjusterId ?? "Unassigned")</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                @if (role == "ADMIN")
+                                {
+                                    <form asp-action="UpdateClaimStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="claimId" value="@claim.ClaimId" />
+                                        <select name="newStatus" class="form-select form-select-sm d-inline w-auto">
+                                            <option value="APPROVED">Approve</option>
+                                            <option value="REJECTED">Reject</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </button>
+                                    </form>
+
+                                    <form asp-action="UpdateAdjuster" method="post" class="d-inline">
+                                        <input type="hidden" name="claimId" value="@claim.ClaimId" />
+                                        <input type="text" name="adjusterId" placeholder="Adjuster ID" class="form-control form-control-sm d-inline w-auto" />
+                                        <button type="submit" class="btn btn-sm btn-outline-dark">
+                                            <i class="fas fa-user-cog"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else if (role == "CLAIM_ADJUSTER" && claim.ClaimStatus == ClaimStatus.APPROVED &&claim.AdjusterId == HttpContextAccessor.HttpContext?.Session.GetString("UserId"))
+                                {
+                                    <form asp-action="AdjustClaimAmount" method="post" class="d-inline">
+                                        <input type="hidden" name="claimId" value="@claim.ClaimId" />
+                                        <input type="number" name="adjustedAmount" step="0.01" min="0" placeholder="Amount" class="form-control form-control-sm d-inline w-auto" />
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                                            <i class="fas fa-rupee-sign"></i>
+                                        </button>
+                                    </form>
+                                }
+
+                                <a asp-controller="Document" asp-action="MyDocuments" asp-route-claimId="@claim.ClaimId" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-folder-open"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

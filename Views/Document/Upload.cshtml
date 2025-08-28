@@ -1,0 +1,75 @@
+﻿@model int
+@using Health_Insurance_Claim_Management_System.Models
+@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@await Html.PartialAsync("_StatusMessage")
+
+@{
+    ViewData["Title"] = "Upload Document";
+    ViewData["CardTitle"] = $"Upload Document for Claim #{Model}";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var claimId = Model;
+    var agentId = HttpContextAccessor.HttpContext?.Session.GetString("UserId") ?? "AGN000";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-upload me-2"></i>Upload Document</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Upload" asp-controller="Document" asp-route-claimId="@claimId" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Document File</label>
+                            <input type="file" class="form-control" name="file" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="Description" placeholder="Brief description of the document" rows="3"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Document Type</label>
+                            <select name="DocumentType" class="form-select">
+                                @foreach (var type in Enum.GetValues(typeof(DocumentType)))
+                                {
+                                    <option value="@type">@type</option>
+                                }
+                            </select>
+                        </div>
+
+                        @* Hidden fields *@
+                        <input type="hidden" name="ClaimId" value="@claimId" />
+                        <input type="hidden" name="Status" value="Pending" />
+                        <input type="hidden" name="Verified" value="false" />
+                        <input type="hidden" name="AgentId" value="@agentId" />
+                        <input type="hidden" name="UserId" value="@agentId" /> @* same as AgentId for now unless otherwise specified *@
+
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-cloud-upload-alt me-2"></i>Upload
+                            </button>
+                            <a asp-controller="Claim" asp-action="MyClaims" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger mt-3">@TempData["Error"]</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

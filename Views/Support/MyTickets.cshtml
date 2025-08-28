@@ -1,0 +1,71 @@
+@model IEnumerable<Health_Insurance_Claim_Management_System.Models.SupportTicket>
+@using Health_Insurance_Claim_Management_System.Models
+@await Html.PartialAsync("_StatusMessage")
+
+
+@{
+    ViewData["Title"] = "My Support Tickets";
+    ViewData["CardTitle"] = "My Support Tickets";
+	Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4 text-end">
+    <a asp-action="CreateTicket" class="btn btn-success">
+        <i class="fas fa-plus me-1"></i> New Ticket
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        You have not submitted any support tickets yet.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var ticket in Model)
+        {
+            <div class="col">
+                <a asp-action="TicketDetails" asp-route-id="@ticket.TicketId" class="text-decoration-none text-dark">
+                    <div class="card h-100 shadow-sm border-hover">
+                        <div class="card-body">
+                            <h5 class="card-title mb-2">Ticket #@ticket.TicketId</h5>
+
+                            <p class="mb-2">
+                                <strong>Status:</strong>
+                                <span class="badge bg-@(ticket.TicketStatus == TicketStatus.RESOLVED ? "success" : "warning text-dark")">
+                                    @ticket.TicketStatus
+                                </span>
+                            </p>
+
+                            <p class="mb-2">
+                                <strong>Issue:</strong>
+                                @(
+                                                        ticket.IssueDescription.Length > 80
+                                                        ? ticket.IssueDescription.Substring(0, 80) + "..."
+                                                        : ticket.IssueDescription
+                                                        )
+                        </p>
+
+                            <p class="text-muted small mb-0">Created: @ticket.CreatedDate.ToString("dd MMM yyyy hh:mm tt")</p>
+                        </div>
+                        <div class="card-footer text-end bg-light border-top">
+                            <span class="text-primary fw-bold">View Details <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}
+
+@section Styles {
+    <style>
+        .border-hover:hover {
+            border-color: #0d6efd !important;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+}

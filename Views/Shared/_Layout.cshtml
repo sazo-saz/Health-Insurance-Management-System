@@ -1,0 +1,464 @@
+﻿
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isAuthPage = controller == "Auth" && action != "Dashboard";
+    var userRole = HttpContextAccessor.HttpContext?.Session.GetString("UserRole");
+    var username = HttpContextAccessor.HttpContext?.Session.GetString("Username");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Health Insurance Claim Management System</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.6/dist/litera/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <style>
+        /* Add your CSS styles here or keep existing ones */
+          /* Paste your existing <style> content here unchanged for brevity */
+        /* General Styles */
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            overflow-x: hidden;
+        }
+
+        /* Horizontal Navbar Styles */
+        .navbar {
+            height: 60px;
+            padding: 0 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            z-index: 1030;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            color: #2c3e50 !important;
+            margin-right: 1rem;
+        }
+
+        /* Profile Dropdown Styles */
+        .dropdown-toggle::after {
+            display: none;
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            color: #2c3e50;
+        }
+
+            .dropdown-item:hover {
+                background-color: #f8f9fa;
+                color: #3498db;
+            }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            height: calc(100vh - 60px);
+            width: 280px;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.03);
+        }
+
+            .sidebar.collapsed {
+                left: -280px;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+        .sidebar-content {
+            padding: 1rem 0;
+        }
+
+        .nav-link {
+            color: #2c3e50;
+            padding: 0.8rem 1.5rem;
+            transition: all 0.3s ease;
+            border-radius: 0;
+            position: relative;
+        }
+
+            .nav-link:hover {
+                background-color: #f8f9fa;
+                color: #3498db;
+            }
+
+            .nav-link i {
+                width: 20px;
+                text-align: center;
+            }
+
+        /* Submenu Styles */
+        .collapse {
+            background-color: #f8f9fa;
+        }
+
+            .collapse .nav-link {
+                padding-left: 3rem;
+                font-size: 0.9rem;
+            }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 280px;
+            padding: 80px 20px 20px;
+            transition: all 0.3s ease;
+            min-height: calc(100vh - 60px);
+        }
+
+            .main-content.expanded {
+                margin-left: 0;
+            }
+
+        /* Animation for dropdown arrows */
+        .fa-chevron-down {
+            transition: transform 0.3s ease;
+        }
+
+        [aria-expanded="true"] .fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        /* Custom Scrollbar */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+            .sidebar::-webkit-scrollbar-thumb:hover {
+                background: #555;
+            }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .sidebar {
+                left: -280px;
+            }
+
+                .sidebar.active {
+                    left: 0;
+                }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        /* Sidebar Toggle Button */
+        #sidebarToggle {
+            padding: 0.5rem;
+            font-size: 1.25rem;
+            background-color: transparent;
+            border: none;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .profile-name {
+            margin-right: 0.5rem;
+        }
+
+        .dropdown-toggle {
+            text-decoration: none;
+        }
+
+            .dropdown-toggle:hover {
+                color: #3498db !important;
+            }
+
+        /* Role-specific styles */
+        .role-badge {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.5rem;
+        }
+
+        .role-admin {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .role-adjuster {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .role-policyholder {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+    </style>
+</head>
+<body>
+@if (!isAuthPage)
+{
+    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
+        <div class="container-fluid">
+            <button class="btn btn-link text-dark me-3 d-flex align-items-center" id="sidebarToggle" type="button">
+                <i class="fas fa-bars fa-md"></i>
+            </button>
+            <a class="navbar-brand" asp-area="" asp-controller="Auth" asp-action="Dashboard">
+                    <i class="fas fa-shield-alt text-primary me-2"></i> InsurShield
+            </a>
+            <div class="ms-auto d-flex align-items-center">
+                @if (!string.IsNullOrEmpty(userRole))
+                {
+                    <div class="dropdown">
+                        <button class="btn btn-link text-dark dropdown-toggle d-flex align-items-center" type="button"
+                                id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-user fa-lg me-2"></i>
+                            <span class="profile-name">@username</span>
+                            <span class="role-badge @($"role-{userRole.ToLower()}")">@userRole</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="profileDropdown">
+                            <li>
+                                <a class="dropdown-item" asp-controller="User" asp-action="Settings">
+                                    <i class="fas fa-cog me-2"></i>Settings
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" asp-controller="Auth" asp-action="Logout">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-outline-primary" asp-controller="Auth" asp-action="UserLogin">Login</a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <div class="sidebar bg-white shadow-sm" id="sidebar">
+        <div class="sidebar-content pt-3">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Auth" asp-action="Dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                </li>
+
+                <!-- Policy Management -->
+                @if (userRole == "POLICYHOLDER" || userRole == "AGENT" || userRole == "ADMIN" || userRole == "CLAIM_ADJUSTER")
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="collapse" href="#policyMenu">
+                            <i class="fas fa-file-contract me-2"></i>Policy Management
+                            <i class="fas fa-chevron-down float-end"></i>
+                        </a>
+                        <div class="collapse" id="policyMenu">
+
+                            <ul class="nav flex-column ms-3">
+                                <li class="nav-item">
+    <a class="nav-link" asp-controller="Policy" asp-action="AllPolicyDownloads">
+        <i class="fas fa-file-pdf me-2"></i>Policy Downloads
+    </a>
+</li>
+
+                                @if (userRole == "POLICYHOLDER")
+                                {
+                                    <li class="nav-item"><a class="nav-link" asp-controller="Policy" asp-action="MyPolicies"><i class="fas fa-list me-2"></i>My Policies</a></li>
+                                }
+                                @if (userRole == "AGENT")
+                                {
+                                    <li class="nav-item"><a class="nav-link" asp-controller="Policy" asp-action="Create"><i class="fas fa-plus me-2"></i>Create Policy</a></li>
+                                    <li class="nav-item"><a class="nav-link" asp-controller="Policy" asp-action="Index"><i class="fas fa-list me-2"></i>All Policies</a></li>
+                                }
+                                @if (userRole == "ADMIN" || userRole == "CLAIM_ADJUSTER")
+                                {
+                                    <li class="nav-item"><a class="nav-link" asp-controller="Policy" asp-action="Index"><i class="fas fa-list me-2"></i>All Policies</a></li>
+                                }
+                                
+                            </ul>
+                        </div>
+                    </li>
+                }
+
+                <!-- Claim Management -->
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="collapse" href="#claimMenu">
+                        <i class="fas fa-file-invoice-dollar me-2"></i>Claim Management
+                        <i class="fas fa-chevron-down float-end"></i>
+                    </a>
+                    <div class="collapse" id="claimMenu">
+                        <ul class="nav flex-column ms-3">
+                            @if (userRole == "POLICYHOLDER")
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Claim" asp-action="MyClaims"><i class="fas fa-list me-2"></i>My Claims</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Claim" asp-action="Create"><i class="fas fa-plus me-2"></i>Submit Claim</a></li>
+                            }
+                            @if (userRole == "CLAIM_ADJUSTER")
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Claim" asp-action="AssignedClaims"><i class="fas fa-list me-2"></i>Assigned Claims</a></li>
+                            }
+                            @if (userRole == "ADMIN" || userRole == "AGENT")
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Claim" asp-action="Index"><i class="fas fa-list me-2"></i>All Claims</a></li>
+                            }
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Document Management -->
+                @if (userRole == "POLICYHOLDER" || userRole == "CLAIM_ADJUSTER" || userRole == "ADMIN" || userRole == "AGENT")
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="collapse" href="#docMenu">
+                            <i class="fas fa-folder me-2"></i>Document Management
+                            <i class="fas fa-chevron-down float-end"></i>
+                        </a>
+                        <div class="collapse" id="docMenu">
+                            <ul class="nav flex-column ms-3">
+                                @if (userRole == "POLICYHOLDER")
+                                {
+                                   
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="Document" asp-action="MyDocuments">
+                                            <i class="fas fa-folder-open me-2"></i>
+                                            My Documents
+                                        </a>
+                                    </li>
+                                }
+                                @if (userRole == "CLAIM_ADJUSTER" || userRole == "AGENT" )
+                                {
+                                    <li class="nav-item"><a class="nav-link" asp-controller="Document" asp-action="MyDocuments"><i class="fas fa-folder-open me-2"></i>View Documents</a></li>
+                                }
+                                @if (Context.Session.GetString("UserRole") == "ADMIN")
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="AdminDocument" asp-action="Index">
+            <i class="fas fa-folder-open me-2"></i> Manage Documents
+        </a>
+    </li>
+}
+
+                            </ul>
+                        </div>
+                    </li>
+                }
+
+                <!-- Support Tickets -->
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="collapse" href="#supportMenu">
+                        <i class="fas fa-headset me-2"></i>Support
+                        <i class="fas fa-chevron-down float-end"></i>
+                    </a>
+                    <div class="collapse" id="supportMenu">
+                        <ul class="nav flex-column ms-3">
+                            @if (userRole != "ADMIN")
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Support" asp-action="CreateTicket"><i class="fas fa-ticket-alt me-2"></i>Create Support Ticket</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Support" asp-action="MyTickets"><i class="fas fa-list me-2"></i>My Tickets</a></li>
+                            }
+                            @if (userRole == "ADMIN")
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Support" asp-action="Index"><i class="fas fa-tasks me-2"></i>Manage Support Tickets</a></li>
+                            }
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white">
+                            <h4 class="mb-0">@ViewData["CardTitle"]</h4>
+                        </div>
+                        <div class="card-body">
+                            @RenderBody()
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    @RenderBody()
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+<script>
+
+    
+
+    $(document).ready(function () {
+        let isSidebarCollapsed = false;
+        function updateLayout() {
+            if (isSidebarCollapsed) {
+                $("#sidebar").addClass("collapsed");
+                $("#mainContent").addClass("expanded");
+            } else {
+                $("#sidebar").removeClass("collapsed");
+                $("#mainContent").removeClass("expanded");
+            }
+        }
+        $("#sidebarToggle").on("click", function () {
+            isSidebarCollapsed = !isSidebarCollapsed;
+            updateLayout();
+        });
+        $(window).on('resize', function () {
+            if ($(window).width() <= 768) {
+                isSidebarCollapsed = true;
+                updateLayout();
+            }
+        });
+        if ($(window).width() <= 768) {
+            isSidebarCollapsed = true;
+            updateLayout();
+        }
+        const currentPath = window.location.pathname;
+        $('.nav-link').each(function () {
+            const href = $(this).attr('href');
+            if (href && currentPath.includes(href)) {
+                $(this).addClass('active');
+                $(this).closest('.collapse').addClass('show');
+            }
+        });
+    });
+</script>
+</body>
+</html>
+
+

@@ -1,0 +1,97 @@
+@model Health_Insurance_Claim_Management_System.Models.SupportTicket
+@using Health_Insurance_Claim_Management_System.Models
+@{
+    ViewData["Title"] = "Ticket Details";
+    ViewData["CardTitle"] = $"Ticket #{Model.TicketId}";
+	Layout = "~/Views/Shared/_Layout.cshtml";
+    var userRole = ViewBag.UserRole as string;
+    var userId = ViewBag.UserId as string;
+    var responses = ViewBag.Responses as List<TicketResponse>;
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title mb-3"><i class="fas fa-life-ring me-2"></i> Support Ticket Details</h5>
+
+        <p><strong>Issue Description:</strong></p>
+        <p class="border p-3 bg-light rounded">@Model.IssueDescription</p>
+
+        <p>
+            <strong>Status:</strong>
+            <span class="badge bg-@(Model.TicketStatus == TicketStatus.OPEN ? "warning text-dark" : "success")">@Model.TicketStatus</span>
+        </p>
+
+        <p><strong>Submitted by:</strong> @Model.User?.Name (@Model.UserId)</p>
+        <p><strong>Created:</strong> @Model.CreatedDate.ToString("dd MMM yyyy, hh:mm tt")</p>
+    </div>
+</div>
+
+@if (responses != null && responses.Any())
+{
+    <div class="card mt-4 shadow-sm">
+        <div class="card-header">
+            <i class="fas fa-comments me-1"></i> Ticket Responses
+        </div>
+        <div class="card-body">
+            @foreach (var res in responses)
+            {
+                <div class="border rounded p-2 mb-3">
+                    <p class="mb-1"><strong>@res.User?.Name (@res.User?.Role)</strong></p>
+                    <p class="mb-1">@res.Response</p>
+                    <p class="text-muted small">@res.CreatedDate.ToString("dd MMM yyyy hh:mm tt")</p>
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-4">No responses added yet.</div>
+}
+
+@if (Model.TicketStatus != TicketStatus.RESOLVED && userRole != "CLAIM_ADJUSTER")
+{
+    <div class="card mt-4 shadow-sm">
+        <div class="card-header">
+            <i class="fas fa-reply me-1"></i> Add Response
+        </div>
+        <div class="card-body">
+            <form asp-action="AddResponse" method="post">
+                <input type="hidden" name="ticketId" value="@Model.TicketId" />
+                <div class="mb-3">
+                    <textarea name="response" rows="4" class="form-control" placeholder="Type your response..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane me-1"></i> Submit Response
+                </button>
+            </form>
+        </div>
+    </div>
+}
+else if (Model.TicketStatus == TicketStatus.RESOLVED)
+{
+    <div class="alert alert-success mt-4">
+        This ticket has been resolved. You can view past responses but cannot add new ones.
+    </div>
+}
+@if (userRole != "ADMIN")
+{
+    <div class="mt-4">
+        <a asp-action="MyTickets" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to My Tickets
+        </a>
+    </div>
+}
+else
+{
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to My Tickets
+        </a>
+    </div>
+}
+
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

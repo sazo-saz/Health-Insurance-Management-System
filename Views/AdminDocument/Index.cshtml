@@ -1,0 +1,93 @@
+﻿@model List<Health_Insurance_Claim_Management_System.ViewModels.UserDocument>
+
+@{
+    ViewData["Title"] = "Manage Documents";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["CardTitle"] = "All Uploaded Documents";
+}
+
+<div class="container-fluid mt-4">
+    <div class="card shadow-sm">
+        @* <div class="card-header bg-white d-flex justify-content-between align-items-center">  </div>  *@
+        <div class="card-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert"> @TempData["SuccessMessage"] <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button> </div>
+            }
+           
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Document ID</th>
+                            <th>Policy Number</th>
+                            <th>Policy Holder</th>
+                            <th>Document Name</th>
+                            <th>Type</th>
+                            <th>Upload Date</th>
+                            <th>Status</th>
+                            <th>Verified</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var doc in Model)
+                        {
+                            <tr>
+                                <td>@doc.DocumentId</td>
+                                <td>@doc.PolicyNumber</td>
+                                <td>@doc.PolicyHolderName</td>
+                                <td>@doc.Name</td>
+                                <td>@doc.DocumentType</td>
+                                <td>@doc.UploadDate.ToString("dd MMM yyyy hh:mm tt")</td>
+                                <td>
+                                    <form asp-action="UpdateStatus" asp-controller="AdminDocument" method="post" class="d-flex">
+                                        <input type="hidden" name="DocumentId" value="@doc.DocumentId" />
+                                        <select name="Status" class="form-select form-select-sm me-2">
+                                            <option value="Pending" selected="@("Pending" == doc.Status)">Pending</option>
+                                            <option value="In Review" selected="@("In Review" == doc.Status)">In Review</option>
+                                            <option value="Approved" selected="@("Approved" == doc.Status)">Approved</option>
+                                            <option value="Rejected" selected="@("Rejected" == doc.Status)">Rejected</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="fas fa-save me-1"></i>Save
+                                        </button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form asp-action="ToggleVerified" asp-controller="AdminDocument" method="post" class="d-inline">
+                                        <input type="hidden" name="documentId" value="@doc.DocumentId" />
+                                        <button type="submit" class="btn btn-sm @(doc.Verified ? "btn-success" : "btn-outline-danger")">
+                                            @(doc.Verified ? "Verified" : "Mark Verified")
+                                        </button>
+                                    </form>
+
+                            </td>
+                            <td>
+                                    <a class="btn btn-sm btn-outline-primary" href="@doc.DocumentPath" target="_blank">
+                                        <i class="fas fa-eye me-1"></i> View
+                                    </a>
+                            </td>
+                        </tr>
+                                                }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">No documents found.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

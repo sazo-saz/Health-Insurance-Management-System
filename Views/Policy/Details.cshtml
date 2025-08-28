@@ -1,0 +1,45 @@
+@model Health_Insurance_Claim_Management_System.Models.Policy
+
+@{
+    ViewData["Title"] = "Delete Policy";
+	Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h4>Confirm Delete</h4>
+<hr />
+
+<div class="alert alert-warning">
+    <strong>Are you sure you want to delete this policy?</strong> This action cannot be undone.
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-4">Policy Number</dt>
+            <dd class="col-sm-8">@Model.PolicyNumber</dd>
+
+            <dt class="col-sm-4">Policy Name</dt>
+            <dd class="col-sm-8">@Model.PolicyName</dd>
+
+            <dt class="col-sm-4">Coverage Amount</dt>
+            <dd class="col-sm-8">@Model.CoverageAmount.ToString("C")</dd>
+
+            <dt class="col-sm-4">Status</dt>
+            <dd class="col-sm-8">@Model.Status</dd>
+
+            <dt class="col-sm-4">Policy Holder</dt>
+            <dd class="col-sm-8">@Model.PolicyHolder?.Username</dd>
+
+            <dt class="col-sm-4">Created Date</dt>
+            <dd class="col-sm-8">@Model.CreatedDate.ToString("yyyy-MM-dd")</dd>
+        </dl>
+
+        <form asp-action="DeleteConfirmed" method="post">
+            <input type="hidden" asp-for="PolicyId" />
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash-alt"></i> Delete
+            </button>
+            <a asp-action="Index" class="btn btn-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>

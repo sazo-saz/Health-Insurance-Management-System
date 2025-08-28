@@ -1,0 +1,95 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+
+
+@model IEnumerable<Health_Insurance_Claim_Management_System.Models.Claim>
+@{
+    ViewData["Title"] = "Assigned Claims";
+    ViewData["CardTitle"] = "Claims Assigned to You";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var adjusterId = HttpContextAccessor.HttpContext?.Session.GetString("UserId");
+}
+
+
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        No claims have been assigned to you yet.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Policy Holder</th>
+                    <th>Policy</th>
+                    <th>Claim Amount</th>
+                    <th>Status</th>
+                    <th>Adjusted</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var claim in Model)
+                {
+                    <tr>
+                        <td>@claim.ClaimId</td>
+                        <td>@(claim.Policy?.PolicyHolder?.Username ?? "N/A")</td>
+                        <td>@(claim.Policy?.PolicyNumber ?? "N/A")</td>
+                        <td>₹@claim.ClaimAmount.ToString("N2")</td>
+                        <td>
+                            @switch (claim.ClaimStatus)
+                            {
+                                case ClaimStatus.PENDING:
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    break;
+                                case ClaimStatus.APPROVED:
+                                    <span class="badge bg-success">Approved</span>
+                                    break;
+                                case ClaimStatus.REJECTED:
+                                    <span class="badge bg-danger">Rejected</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            @if (claim.AdjustedAmount.HasValue)
+                            {
+                                <span class="text-success fw-bold">₹@claim.AdjustedAmount.Value.ToString("N2")</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Not Adjusted</span>
+                            }
+                        </td>
+                        <td>@claim.ClaimDate.ToShortDateString()</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                @if (claim.ClaimStatus == ClaimStatus.APPROVED)
+                                {
+                                    <form asp-action="AdjustClaimAmount" method="post" class="d-flex gap-1">
+                                        <input type="hidden" name="claimId" value="@claim.ClaimId" />
+                                        <input type="number" name="adjustedAmount" class="form-control form-control-sm w-auto" placeholder="₹ amount" min="0" step="0.01" />
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                                            <i class="fas fa-check-circle"></i> Adjust
+                                        </button>
+                                    </form>
+                                }
+
+
+                                <a asp-controller="Document" asp-action="MyDocuments" asp-route-claimId="@claim.ClaimId" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-folder-open"></i> Documents
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

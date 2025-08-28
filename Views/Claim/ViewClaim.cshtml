@@ -1,0 +1,49 @@
+﻿@model Health_Insurance_Claim_Management_System.Models.Claim
+@{
+    ViewData["Title"] = "Claim Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var documents = ViewBag.Documents as List<Health_Insurance_Claim_Management_System.Models.Document>;
+}
+
+<h2>Claim Details</h2>
+<hr />
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Claim ID: @Model.ClaimId</h5>
+        <p><strong>Status:</strong> @Model.ClaimStatus</p>
+        <p><strong>Amount Requested:</strong> ₹@Model.ClaimAmount</p>
+        <p><strong>Claim Date:</strong> @Model.ClaimDate.ToShortDateString()</p>
+        <p><strong>Policy:</strong> @Model.Policy?.PolicyName (@Model.Policy?.PolicyNumber)</p>
+    </div>
+</div>
+
+@if (documents != null && documents.Count > 0)
+{
+    <h4 class="mt-4">Uploaded Documents</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Document Name</th>
+                <th>Document Type</th>
+                <th>File</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var doc in documents)
+            {
+                <tr>
+                    <td>@doc.DocumentName</td>
+                    <td>@doc.DocumentType</td>
+                    <td><a href="@doc.DocumentPath" target="_blank">View</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">No documents uploaded for this claim.</p>
+}
+
+<a asp-action="Index" class="btn btn-secondary mt-3">Back to Claims</a>

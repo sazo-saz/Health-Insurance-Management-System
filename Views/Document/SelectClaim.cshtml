@@ -1,0 +1,52 @@
+﻿@model IEnumerable<Health_Insurance_Claim_Management_System.Models.Claim>
+
+@{
+    ViewData["Title"] = "Select Claim";
+    ViewData["CardTitle"] = "Please Select a Claim to View Documents";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="alert alert-info text-center">
+    <h4 class="mb-3"><i class="fas fa-folder-open me-2"></i>Select a Claim</h4>
+
+    @if (!Model.Any())
+    {
+        <p>You do not have any submitted claims.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 justify-content-center">
+    @foreach (var claim in Model)
+    {
+        var tooltip = $"Claim ID: {claim.ClaimId}\nPolicy #: {claim.Policy?.PolicyNumber}\nStatus: {claim.ClaimStatus}\nPolicyholder: {claim.Policy?.PolicyHolder?.Username}";
+
+        <div class="col">
+            <a asp-controller="Document"
+               asp-action="MyDocuments"
+               asp-route-claimId="@claim.ClaimId"
+               class="text-decoration-none text-dark"
+               data-bs-toggle="tooltip"
+               data-bs-placement="top"
+               title="@tooltip">
+                <div class="card shadow-sm h-100 border-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Claim #@claim.ClaimId</h5>
+                        <p class="card-text">
+                            <strong>Policy:</strong> @claim.Policy?.PolicyNumber <br />
+                            <strong>Status:</strong> @claim.ClaimStatus <br />
+                            <strong>Holder:</strong> @claim.Policy?.PolicyHolder?.Username
+                        </p>
+                        <span class="badge bg-info text-dark">Click to View Documents</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+        <a asp-controller="Claim" asp-action="MyClaims" class="btn btn-secondary mt-3">
+            <i class="fas fa-arrow-left me-1"></i> Back to My Claims
+        </a>
+
+    }
+</div>

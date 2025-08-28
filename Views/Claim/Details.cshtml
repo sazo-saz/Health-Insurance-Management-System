@@ -1,0 +1,47 @@
+@model Health_Insurance_Claim_Management_System.Models.Claim
+@{
+    ViewData["Title"] = "Claim Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var claimId = Model.ClaimId;
+    bool hasDocuments = ViewBag.HasDocuments ?? false;
+    string userRole = ViewBag.UserRole as string ?? "";
+}
+
+<h2>Claim Details</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Policy ID</dt>
+    <dd class="col-sm-9">@Model.PolicyId</dd>
+
+    <dt class="col-sm-3">Claim Amount</dt>
+    <dd class="col-sm-9">@Model.ClaimAmount</dd>
+
+    <dt class="col-sm-3">Claim Status</dt>
+    <dd class="col-sm-9">@Model.ClaimStatus</dd>
+
+    <dt class="col-sm-3">Claim Date</dt>
+    <dd class="col-sm-9">@Model.ClaimDate.ToShortDateString()</dd>
+
+    <dt class="col-sm-3">Adjuster ID</dt>
+    <dd class="col-sm-9">@Model.AdjusterId</dd>
+</dl>
+
+@if (userRole == "POLICYHOLDER")
+{
+    <div class="mt-3">
+        @if (hasDocuments)
+        {
+            <a asp-controller="Document" asp-action="MyDocuments" asp-route-claimId="@claimId" class="btn btn-outline-info">
+                <i class="fas fa-eye me-1"></i> View Docs
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Document" asp-action="Upload" asp-route-claimId="@claimId" class="btn btn-outline-primary">
+                <i class="fas fa-upload me-1"></i> Upload Docs
+            </a>
+        }
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-secondary mt-3">Back to List</a>

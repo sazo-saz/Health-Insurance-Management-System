@@ -1,0 +1,60 @@
+﻿@{
+    ViewData["Title"] = "Agent Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section style="min-height: 100vh; background-color: hsl(0, 0%, 96%)" class="d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center align-items-center">
+            <div class="col-lg-10">
+                <div class="row gx-5 align-items-center">
+                    <!-- Left Content -->
+                    <div class="col-lg-6 text-center text-lg-start mb-4 mb-lg-0">
+                        <h1 class="display-4 fw-bold">
+                            Welcome Agent <br />
+                            <span class="text-primary">Log in to Monitor Claims</span>
+                        </h1>
+                        <p class="text-muted mt-3">
+                            Agents can view all policyholder claims and assist with customer support.
+                            Please log in using your registered credentials.
+                        </p>
+                    </div>
+
+                    <!-- Right Card -->
+                    <div class="col-lg-6">
+                        <div class="card shadow">
+                            <div class="card-body py-5 px-md-5">
+                                @if (!string.IsNullOrEmpty(ViewBag.Error))
+                                {
+                                    <div class="alert alert-danger">@ViewBag.Error</div>
+                                }
+
+                                <form asp-action="AgentLogin" asp-controller="Auth" method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <div class="form-outline mb-4">
+                                        <input type="email" id="email" name="email" class="form-control" required />
+                                        <label class="form-label" for="email">Email</label>
+                                    </div>
+
+                                    <div class="form-outline mb-4">
+                                        <input type="password" id="password" name="password" class="form-control" required />
+                                        <label class="form-label" for="password">Password</label>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary btn-block w-100 mb-4">
+                                        Login
+                                    </button>
+
+                                    <div class="text-center">
+                                        <a asp-action="Index" asp-controller="Auth" class="text-muted">Back to Login Options</a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div> <!-- End Right Card -->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

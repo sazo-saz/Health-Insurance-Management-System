@@ -1,0 +1,44 @@
+@model List<Health_Insurance_Claim_Management_System.Models.Policy>
+
+@{
+    ViewData["Title"] = "My Policies";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<hr />
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">
+        You don't have any active policies yet.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Policy Number</th>
+                    <th>Policy Name</th>
+                    <th>Coverage Amount</th>
+                    <th>Status</th>
+                    <th>Created Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var policy in Model)
+                {
+                    <tr>
+                        <td>@policy.PolicyNumber</td>
+                        <td>@policy.PolicyName</td>
+                        <td>@policy.CoverageAmount.ToString("C")</td>
+                        <td>@policy.Status</td>
+                        <td>@policy.CreatedDate.ToString("yyyy-MM-dd")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

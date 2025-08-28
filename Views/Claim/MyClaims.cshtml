@@ -1,0 +1,100 @@
+﻿@model IEnumerable<Health_Insurance_Claim_Management_System.Models.Claim>
+@using Health_Insurance_Claim_Management_System.Models
+@await Html.PartialAsync("_StatusMessage")
+
+@{
+    ViewData["Title"] = "My Claims";
+    ViewData["CardTitle"] = "My Submitted Claims";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        You have not submitted any claims yet.
+        <br />
+        <a class="btn btn-primary mt-3" asp-action="Create">
+            <i class="fas fa-plus me-1"></i> Submit New Claim
+        </a>
+    </div>
+}
+else
+{
+    <div class="mb-3 text-end">
+        <a class="btn btn-success" asp-action="Create">
+            <i class="fas fa-plus me-1"></i> Submit New Claim
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Claim ID</th>
+                            <th>Policy Number</th>
+                            
+                            <th>Claim Amount</th>
+                            <th>Adjusted Amount</th>
+                            <th>Status</th>
+                            <th>Claim Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var claim in Model)
+                        {
+                            <tr>
+                                <td>@claim.ClaimId</td>
+
+
+                                <td>@claim.Policy?.PolicyNumber</td>
+                                
+
+                                <td>₹@claim.ClaimAmount.ToString("N2")</td>
+
+                                <td>
+                                    @if (claim.AdjustedAmount.HasValue)
+                                    {
+                                        <span class="text-success fw-bold">₹@claim.AdjustedAmount.Value.ToString("N2")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Pending</span>
+                                    }
+                            </td>
+
+
+                                <td>
+                                    <span class="badge
+                                                @(claim.ClaimStatus == ClaimStatus.PENDING ? "bg-warning text-dark" :
+                                                                                    claim.ClaimStatus == ClaimStatus.APPROVED ? "bg-success" :
+                                                                                    "bg-danger")">
+                                @claim.ClaimStatus.ToString()
+                            </span>
+                        </td>
+                        <td>@claim.ClaimDate.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-primary"
+                               asp-controller="Document"
+                               asp-action="MyDocuments"
+                               asp-route-claimId="@claim.ClaimId">
+                                <i class="fas fa-file-alt"></i> Details
+                            </a>
+
+                              <a asp-controller="Document"
+                                 asp-action="Upload" 
+                                 asp-route-claimId="@claim.ClaimId"
+                                class="btn btn-sm btn-outline-primary">Upload Docs</a>
+
+                        </td>
+                    </tr>
+                                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

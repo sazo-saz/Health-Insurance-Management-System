@@ -1,0 +1,30 @@
+﻿@model Health_Insurance_Claim_Management_System.Models.Claim
+@await Html.PartialAsync("_StatusMessage")
+
+@{
+    ViewData["Title"] = "Update Claim Status";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Update Claim Status</h2>
+
+<form asp-action="UpdateStatusConfirmed" method="post">
+    <input type="hidden" asp-for="ClaimId" />
+
+    <div class="mb-3">
+        <label asp-for="ClaimId" class="form-label"></label>
+        <input asp-for="ClaimId" class="form-control" readonly />
+    </div>
+
+    <div class="mb-3">
+        <label for="newStatus" class="form-label">New Status</label>
+        <select class="form-select" id="newStatus" name="newStatus" required>
+            <option value="PENDING" selected disabled>-- Select Status --</option>
+            <option value="APPROVED">APPROVED</option>
+            <option value="REJECTED">REJECTED</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-success">Update</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

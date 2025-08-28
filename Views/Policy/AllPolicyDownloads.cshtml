@@ -1,0 +1,48 @@
+﻿@model IEnumerable<Health_Insurance_Claim_Management_System.Models.Policy>
+
+@{
+    ViewData["Title"] = "All Policies";
+    ViewData["CardTitle"] = "Downloadable Policy Documents";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning text-center shadow-sm">
+            <i class="fas fa-exclamation-circle me-2"></i> No policies are available at the moment.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle shadow-sm rounded">
+                <thead class="table-dark">
+                    <tr>
+                        <th><i class="fas fa-hashtag me-1"></i>Policy Number</th>
+                        <th><i class="fas fa-file-alt me-1"></i>Policy Name</th>
+                        <th class="text-center"><i class="fas fa-download me-1"></i>Download</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var policy in Model)
+                    {
+                        <tr class="bg-light">
+                            <td class="fw-semibold">@policy.PolicyNumber</td>
+                            <td>@policy.PolicyName</td>
+                            <td class="text-center">
+                                <a class="btn btn-outline-primary btn-sm px-3 shadow-sm"
+                                   asp-controller="Document"
+                                   asp-action="DownloadPolicyPdf"
+                                   asp-route-policyNumber="@policy.PolicyNumber">
+                                    <i class="fas fa-file-pdf me-1"></i> PDF
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

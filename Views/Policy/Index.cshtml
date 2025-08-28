@@ -1,0 +1,62 @@
+@model List<Health_Insurance_Claim_Management_System.Models.Policy>
+@using System.Security.Claims
+@await Html.PartialAsync("_StatusMessage")
+
+@{
+    ViewData["Title"] = "All Policies";
+	Layout = "~/Views/Shared/_Layout.cshtml";
+    var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Policy ID</th>
+                <th>Policy Number</th>
+                <th>Policy Name</th>
+                <th>Coverage Amount</th>
+                <th>Status</th>
+                <th>Policy Holder</th>
+                <th>Created Date</th>
+                @if (userRole == "ADMIN" || userRole == "AGENT")
+                {
+                    <th>Actions</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+{
+            @foreach (var policy in Model)
+            {
+                <tr>
+                    <td>@policy.PolicyId</td>
+                    <td>@policy.PolicyNumber</td>
+                    <td>@policy.PolicyName</td>
+                    <td>@policy.CoverageAmount.ToString("C")</td>
+                    <td>@policy.Status</td>
+                    <td>@policy.PolicyHolder?.Username</td>
+                    <td>@policy.CreatedDate.ToString("yyyy-MM-dd")</td>
+                    @if (userRole == "ADMIN" || userRole == "AGENT")
+                    {
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@policy.PolicyId" class="btn btn-sm btn-primary me-1">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            @if (userRole == "ADMIN")
+                            {
+                                    <a asp-action="Delete" asp-route-id="@policy.PolicyId" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash-alt"></i> Delete
+                                    </a>
+
+
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+            }
+        </tbody>
+    </table>
+</div>

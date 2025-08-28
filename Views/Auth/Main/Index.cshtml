@@ -1,0 +1,148 @@
+﻿@{
+    ViewData["Title"] = "Welcome";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="auth-landing-container">
+    <div class="auth-card shadow">
+        <i class="fas fa-shield-alt fa-3x mb-4 text-primary"></i>
+        <h1 class="auth-title">Welcome to InsurSheild</h1>
+        <p class="auth-subtitle">Select your role to proceed with login or signup</p>
+
+        <div class="role-grid">
+            <div class="role-card" onclick="window.location.href='@Url.Action("UserSignup", "Auth")'" tabindex="0">
+                <i class="fas fa-user fa-2x mb-2 text-primary"></i>
+                <div class="role-name text-primary">User</div>
+                <div class="role-description">Policy Holders can submit and manage claims</div>
+            </div>
+
+            <div class="role-card" onclick="window.location.href='@Url.Action("AdminLogin", "Auth")'" tabindex="0">
+                <i class="fas fa-user-shield fa-2x mb-2 text-primary"></i>
+                <div class="role-name text-primary">Admin</div>
+                <div class="role-description">Manage system users, claims and policies</div>
+            </div>
+
+            <div class="role-card" onclick="window.location.href='@Url.Action("AgentLogin", "Auth")'" tabindex="0">
+                <i class="fas fa-user-tie fa-2x mb-2 text-primary"></i>
+                <div class="role-name text-primary">Agent</div>
+                <div class="role-description">Create and manage policy information</div>
+            </div>
+
+            <div class="role-card" onclick="window.location.href='@Url.Action("ClaimAdjusterLogin", "Auth")'" tabindex="0">
+                <i class="fas fa-file-invoice-dollar fa-2x mb-2 text-primary"></i>
+                <div class="role-name text-primary">Claim Adjuster</div>
+                <div class="role-description">Review and validate insurance claims</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .auth-landing-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .auth-card {
+            background-color: #fff;
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .auth-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @@media (max-width: 576px) {
+            .role-grid
+
+        {
+            grid-template-columns: 1fr;
+        }
+
+        }
+
+        .role-card {
+            background: #f9fafc;
+            padding: 1.8rem 1rem;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            outline: none;
+        }
+
+            .role-card:hover,
+            .role-card:focus {
+                box-shadow: 0 4px 18px rgba(24, 119, 242, 0.15);
+                transform: translateY(-4px);
+            }
+
+            .role-card i {
+                margin-bottom: 0.5rem;
+            }
+
+        .role-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .role-description {
+            font-size: 0.95rem;
+            color: #666;
+            margin-top: 0.5rem;
+            padding: 0 0.4rem;
+        }
+
+        @@media (max-width: 576px) {
+            .auth-title
+
+        {
+            font-size: 1.5rem;
+        }
+
+        .auth-subtitle {
+            font-size: 1rem;
+        }
+
+        .role-card {
+            padding: 1.2rem 0.8rem;
+        }
+
+        .role-name {
+            font-size: 1rem;
+        }
+
+        .role-description {
+            font-size: 0.85rem;
+        }
+
+        }
+    </style>
+}
